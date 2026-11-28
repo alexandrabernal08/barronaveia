@@ -15,6 +15,8 @@ Matrizes impressas em 3D para fazer moldes de gesso para cerâmica:
 
 > **Meia esfera** (bowl/cúpula Ø 18 cm, ou Ø 15 cm usando as paredes do copo; molde de 1 peça, pasta `stl/esfera/`, gerador `gerar_esfera.py`): veja [GUIA_ESFERA.md](GUIA_ESFERA.md) · [PDF](GUIA_ESFERA.pdf).
 
+> **Mantegueira** (tablete de 200 g: tampa + base, 2 moldes de 1 peça, pasta `stl/mantegueira/`, gerador `gerar_mantegueira.py`): veja [GUIA_MANTEGUEIRA.md](GUIA_MANTEGUEIRA.md) · [PDF](GUIA_MANTEGUEIRA.pdf).
+
 ## Marca da escola gravada no gesso
 
 ![Bloco de gesso com o logo gravado](imagens/gesso_logo.png)
