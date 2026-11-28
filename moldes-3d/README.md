@@ -13,7 +13,7 @@ Matrizes impressas em 3D para fazer moldes de gesso para cerâmica:
 
 > **Caneca com alça de furo** (8 cm, 180 ml, molde de 2 partes, pasta `stl/caneca/`, gerador `gerar_caneca.py`): veja [GUIA_CANECA.md](GUIA_CANECA.md) · [PDF](GUIA_CANECA.pdf).
 
-> **Meia esfera** (bowl/cúpula Ø 18 cm, molde de 1 peça, pasta `stl/esfera/`, gerador `gerar_esfera.py`): veja [GUIA_ESFERA.md](GUIA_ESFERA.md) · [PDF](GUIA_ESFERA.pdf).
+> **Meia esfera** (bowl/cúpula Ø 18 cm, ou Ø 15 cm usando as paredes do copo; molde de 1 peça, pasta `stl/esfera/`, gerador `gerar_esfera.py`): veja [GUIA_ESFERA.md](GUIA_ESFERA.md) · [PDF](GUIA_ESFERA.pdf).
 
 ## Marca da escola gravada no gesso
 

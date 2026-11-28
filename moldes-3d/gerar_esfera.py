@@ -22,6 +22,7 @@ como no molde do prato flor.
     python3 gerar_esfera.py --diametro 150
     python3 gerar_esfera.py --retracao 12     # se o Ø for da peça QUEIMADA
     python3 gerar_esfera.py --base-plana 60   # achata o fundo para o bowl ficar em pé
+    python3 gerar_esfera.py --anel-copo       # Ø 15 cm, usando as PAREDES DO COPO já impressas
 """
 
 from __future__ import annotations
@@ -87,11 +88,15 @@ def main() -> None:
     ap.add_argument("--base-plana", type=float, default=0.0, help="Ø do fundo achatado (mm); 0 = esfera pura")
     ap.add_argument("--logo", type=lambda s: s.lower() in ("1", "sim", "true", "s"), default=True)
     ap.add_argument("--peca", action="store_true", help="exporta também a peça, para conferir")
+    ap.add_argument("--anel-copo", action="store_true",
+                    help="usa as paredes (anel) do molde do copo: Ø 15 cm e base de encaixe igual à do copo")
     raiz = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument("--saida", default=os.path.join(raiz, "stl", "esfera"))
     a = ap.parse_args()
 
     gc.perfil_copo = perfil_meia_esfera          # mesma engenharia do copo, outro formato
+    if a.anel_copo:
+        return com_anel_copo(a)
     p = configura(a.diametro, a.retracao, a.base_plana)
     p.logo = a.logo
     g = gc.geometria(p)
@@ -130,6 +135,50 @@ def main() -> None:
     v = (cil - gc.revolve(gc.perfil_matriz(p), p.segmentos).trim_by_plane((0, 0, 1), 0.0)).volume() / 1000.0
     gr, w = receita(v)
     print(f"  Bloco de gesso: Ø {2*g['R_in']} x {zt} mm")
+    print(f"  Gesso: ~{v/1000:.2f} L de mistura -> {gr/1000:.2f} kg de gesso + {w/1000:.2f} L de água")
+
+
+def com_anel_copo(a) -> None:
+    """Meia esfera que usa o anel (paredes) do molde do copo: a matriz ganha a MESMA base
+    de encaixe do copo (o anel encaixa e centraliza sozinho) e o diâmetro é escolhido para
+    sobrar ~2 cm de gesso em volta da boca."""
+    from manifold3d import CrossSection
+    copo = gc.ParamsCopo()
+    R_anel = gc.geometria(copo)["R_in"]                  # raio interno do anel do copo (100 mm)
+    alt_anel = gc.geometria(copo)["altura_anel"]
+    diam = 150.0 if a.diametro == 180.0 else a.diametro
+    p = configura(diam, a.retracao, a.base_plana)
+    p.espessura_base, p.altura_plug = copo.espessura_base, copo.altura_plug   # base igual à do copo
+    g0 = gc.geometria(p)
+    p.margem_gesso = R_anel - g0["r_res_base"]           # o anel fica onde o anel do copo fica
+    g = gc.geometria(p)
+    assert g["R_in"] == R_anel, g["R_in"]
+    assert p.margem_gesso >= 18, f"sobra só {p.margem_gesso:.0f} mm de gesso: diminua --diametro"
+    saida = os.path.join(os.path.dirname(a.saida), "esfera_anel_copo")
+    os.makedirs(saida, exist_ok=True)
+    pecas = {"matriz_esfera_15": gc.matriz_copo(p), "pino_desmolde": gc.pino(p)}
+    if a.peca:
+        from shapely.geometry import Polygon
+        pf = np.array(perfil_meia_esfera(p) + [(0.0, g["H"])])
+        dentro = Polygon(pf).buffer(-4.0, join_style=1).union(
+            Polygon([(0, g["H"] - 6), (g["Rb"] - 4, g["H"] - 6), (g["Rb"] - 4, g["H"] + 5), (0, g["H"] + 5)])).union(
+            Polygon([(-1, 4.0), (6, 4.0), (6, g["H"] + 5), (-1, g["H"] + 5)]))
+        pecas["peca_esfera_15_conferencia"] = gc.revolve(pf, p.segmentos) - gc.revolve(gc.poligono_rz(dentro), p.segmentos)
+    print("[meia esfera Ø %.0f — usando o anel do copo]" % (2 * g["Rb"]))
+    for nome, m in pecas.items():
+        tm = para_trimesh(m)
+        assert tm.is_watertight, f"{nome} não está fechado"
+        tm.export(os.path.join(saida, f"{nome}.stl"))
+        dx, dy, dz = tm.extents
+        print(f"  {nome:28s} {dx:6.1f} x {dy:6.1f} x {dz:5.1f} mm")
+    # altura do gesso: cobre o polo com folga e cobre o logo do anel do copo
+    logo_topo = copo.espessura_base + (copo.altura_plug + alt_anel) / 2 + copo.logo_largura * 0.98 / 2
+    z_gesso = math.ceil(max(g["z_topo"] + 25, logo_topo + 5) / 5) * 5
+    cil = CrossSection.circle(R_anel, p.segmentos).extrude(z_gesso - g["z_plug"]).translate((0, 0, g["z_plug"]))
+    v = (cil - gc.revolve(gc.perfil_matriz(p), p.segmentos)).volume() / 1000.0
+    gr, w = receita(v)
+    print(f"  Peça crua: Ø {2*g['Rb']:.0f} mm, fundura {g['H']:.0f} mm · gesso em volta da boca: {p.margem_gesso:.0f} mm")
+    print(f"  Encher o gesso até {z_gesso:.0f} mm da mesa (o anel do copo tem {alt_anel + copo.espessura_base:.0f} mm)")
     print(f"  Gesso: ~{v/1000:.2f} L de mistura -> {gr/1000:.2f} kg de gesso + {w/1000:.2f} L de água")
 
 

@@ -14,7 +14,25 @@ Meia esfera aberta, que pode virar **bowl ou cúpula**. A boca é a parte mais l
 
 **Fundo redondo:** a peça é uma meia esfera pura, então como bowl ela balança. Para ela ficar em pé, gere o molde com o fundo achatado: `python3 gerar_esfera.py --base-plana 60` (fundo plano de 6 cm).
 
-## Peças (pasta `stl/esfera/`)
+## Versão Ø 15 cm usando as paredes do copo
+
+Se você **já imprimiu o molde do copo**, dá para reaproveitar as paredes dele (os 4 quartos de anel e as presilhas). Nesse caso:
+
+- **Peça crua:** Ø **15 cm** × 7,5 cm de fundura (uns 13 cm depois de queimada). Com 18 cm, sobraria só 6 mm de gesso em volta da boca do molde.
+- **Gesso em volta da boca:** ~2 cm.
+- **Encaixe:** a matriz nova tem a **mesma base de encaixe do copo**. O anel encaixa e **centraliza sozinho**, sem precisar medir.
+
+| Peça | Imprimir | Link |
+|---|---|---|
+| Matriz da meia esfera Ø 15 (base igual à do copo, 214 × 214 × 102 mm) | 1x | [matriz_esfera_15.stl](https://github.com/alexandrabernal08/barronaveia/blob/claude/affectionate-fermat-465xq0/moldes-3d/stl/esfera_anel_copo/matriz_esfera_15.stl) |
+| Pino de desmoldagem (ou uma cavilha de 6 mm com 98 mm) | 2x | [pino_desmolde.stl](https://github.com/alexandrabernal08/barronaveia/blob/claude/affectionate-fermat-465xq0/moldes-3d/stl/esfera_anel_copo/pino_desmolde.stl) |
+| Paredes e presilhas | — | **as do copo, já impressas** (3 quartos lisos + 1 com logo, 12 presilhas) |
+
+![Matriz Ø 15 com as paredes do copo](imagens/esfera15_molde.png)
+
+**Gesso:** encha até **15 cm de altura a partir da mesa**. Marque essa altura por dentro do anel com uma caneta. Assim o gesso cobre a meia esfera com folga e pega o logo inteiro. São ~**3,3 kg de gesso** e ~**2,3 L de água**. O resto (pino, vedação, desmoldante, desmolde com seringa, secagem e colagem) é igual ao copo e à versão de 18 cm abaixo.
+
+## Versão Ø 18 cm: peças (pasta `stl/esfera/`)
 
 ![Matriz, anel e pino](imagens/esfera_molde.png)
 
