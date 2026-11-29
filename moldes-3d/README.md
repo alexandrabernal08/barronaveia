@@ -19,6 +19,8 @@ Matrizes impressas em 3D para fazer moldes de gesso para cerâmica:
 
 > **Açucareiro** (combina com a mantegueira: pote em 2 partes, tampa em 1 peça, bolinha do molde da mantegueira; pasta `stl/acucareiro/`, gerador `gerar_acucareiro.py`): veja [GUIA_ACUCAREIRO.md](GUIA_ACUCAREIRO.md) · [PDF](GUIA_ACUCAREIRO.pdf).
 
+> **Prato ralador** (Ø 18 cm cru, molde de PRENSAGEM com os dentes no macho; usa as paredes do copo; pasta `stl/ralador/`, gerador `gerar_ralador.py`): veja [GUIA_RALADOR.md](GUIA_RALADOR.md) · [PDF](GUIA_RALADOR.pdf).
+
 ## Marca da escola gravada no gesso
 
 ![Bloco de gesso com o logo gravado](imagens/gesso_logo.png)
