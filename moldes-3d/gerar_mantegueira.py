@@ -51,9 +51,11 @@ class ParamsMant:
     raio_canto: float = 18.0        # cantos vistos de cima
     raio_topo: float = 16.0         # arredondado do topo (de lado)
     saida_tampa: float = 3.0        # graus
-    botao_base: float = 18.0        # Ø do pegador junto da tampa
-    botao_topo: float = 15.0        # Ø no alto (mais fino em cima: solta do molde)
-    botao_altura: float = 12.0
+    # puxador em BOLINHA, feito num molde separado e colado na tampa
+    bolinha: float = 20.0           # Ø da bolinha (peça pronta)
+    pescoco: float = 11.0           # Ø do pescocinho que cola na tampa
+    pescoco_altura: float = 4.0     # quanto o pescoço aparece abaixo da bolinha
+    marca_raio: float = 5.5         # anel marcado no topo da tampa (onde colar)
     # base (peça pronta)
     folga_base: float = 3.0         # folga entre a tampa e a borda da base
     borda_altura: float = 14.0      # altura da borda acima do fundo
@@ -144,6 +146,14 @@ def camadas_base(p: ParamsMant) -> list[tuple[float, Polygon]]:
     return out
 
 
+def marca(p: ParamsMant) -> Manifold:
+    """Anel raso no topo da tampa, do tamanho do pescoço da bolinha: mostra onde colar."""
+    c = k(p)
+    r = p.pescoco / 2 * c
+    anel = CrossSection.circle(r + 0.6, 96) - CrossSection.circle(r - 0.6, 96)
+    return anel.extrude(1.4).translate((0, 0, -0.7))
+
+
 def botao(p: ParamsMant) -> Manifold:
     """Pegador: tronco de cone (mais fino em cima) com topo arredondado."""
     c = k(p)
@@ -169,7 +179,7 @@ def solido(camadas: list[tuple[float, Polygon]], z0: float = 0.0, inverte: bool 
 def peca_tampa(p: ParamsMant, oca: bool = True) -> Manifold:
     cam = camadas_tampa(p)
     H = cam[-1][0]
-    m = solido(cam) + botao(p).translate((0, 0, H))
+    m = solido(cam) - marca(p).translate((0, 0, H))
     if oca:
         t = p.parede * k(p)
         inner = [(z, g.buffer(-t, join_style=1)) for z, g in cam if z < H - t]
@@ -268,6 +278,66 @@ def moldura(p: ParamsMant, pegadas: list[Polygon], alturas: list[float]):
 
 
 # --------------------------------------------------------------------------
+# Bolinha: molde pequeno de 2 partes (dividido pelo eixo), funil no pescoço
+# --------------------------------------------------------------------------
+def perfil_bolinha(p: ParamsMant, funil: bool = True) -> tuple[np.ndarray, float, float]:
+    """(r, h): h = 0 na ponta da bolinha; o pescoço termina em hb (face que cola na tampa);
+    depois dele, o funil por onde entra a barbotina."""
+    c = k(p)
+    Rb, rn = p.bolinha / 2 * c, p.pescoco / 2 * c
+    h_enc = Rb + math.sqrt(Rb * Rb - rn * rn)              # onde a bolinha encontra o pescoço
+    hb = h_enc + p.pescoco_altura * c
+    pts = [(0.0, 0.0)]
+    for a in np.linspace(-np.pi / 2, math.asin((h_enc - Rb) / Rb), 60)[1:]:
+        pts.append((Rb * math.cos(a), Rb + Rb * math.sin(a)))
+    pts.append((rn, hb))
+    hf = hb
+    if funil:
+        hf = hb + 15.0
+        pts += [(rn + 7.0, hf)]
+    pts.append((0.0, hf))
+    return np.array(pts), hb, hf
+
+
+def bolinha_moldes(p: ParamsMant) -> dict:
+    from gerar_moldes import Params as ParamsPrato, presilha
+    pf, hb, hf = perfil_bolinha(p)
+    rmax = float(pf[:, 0].max())
+    mg, t, aba, folga = 15.0, 3.0, 8.0, 0.25
+    esp_base, plug = 2.5, 3.0
+    M = math.ceil(rmax + mg)
+    v0, v1 = -mg, hf
+    sol = Manifold.revolve(CrossSection([pf]), 128).rotate((-90, 0, 0))    # eixo -> v (y)
+    meio = sol.trim_by_plane((0, 0, 1), -0.3).trim_by_plane((0, -1, 0), -(v1 - folga))
+    chaves = [(s * (M - mg / 2), v) for s in (-1, 1) for v in (v0 + 6, (v1 + v0) / 2 + 4)]
+
+    def bandeja(lado: str) -> Manifold:
+        abax = CrossSection.square((2 * (M + t + 3), v1 - v0 + 2 * (t + 3))).translate((-(M + t + 3), v0 - t - 3))
+        plg = CrossSection.square((2 * (M - folga), v1 - v0 - 2 * folga)).translate((-(M - folga), v0 + folga))
+        b = (abax.extrude(esp_base).translate((0, 0, -plug - esp_base))
+             + plg.extrude(plug + 0.01).translate((0, 0, -plug)) + meio)
+        for u, v in chaves:
+            esf = Manifold.sphere(3.0 if lado == "A" else 2.6, 48).translate((u, v, 0))
+            b = b + esf.trim_by_plane((0, 0, 1), 0) if lado == "A" else b - esf
+        return b
+
+    H = plug + rmax + mg
+    vm = (v0 + v1) / 2
+    ext = CrossSection.square((2 * (M + t), v1 - v0 + 2 * t)).translate((-(M + t), v0 - t))
+    inte = CrossSection.square((2 * M, v1 - v0)).translate((-M, v0))
+    corte = CrossSection.square((2 * (M + t) + 2, v1 - vm + t + 1)).translate((-(M + t) - 1, vm))
+    u = (ext - inte) ^ corte
+    for s in (-1, 1):
+        u = u + CrossSection.square((t + aba, t)).translate((M if s > 0 else -(M + t + aba), vm))
+    moldura = u.extrude(H).translate((0, -vm, 0))
+    peca = Manifold.revolve(CrossSection([perfil_bolinha(p, funil=False)[0]]), 96)
+    return {"bolinha_bandeja_A": bandeja("A"), "bolinha_bandeja_B": bandeja("B"),
+            "bolinha_moldura_U": moldura,
+            "bolinha_presilha": presilha(ParamsPrato(parede=t, aba_presilha=aba)),
+            "_bolinha_peca": peca, "_dims": (2 * M, v1 - v0, rmax + mg)}
+
+
+# --------------------------------------------------------------------------
 def main() -> None:
     p = ParamsMant()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -286,9 +356,10 @@ def main() -> None:
     os.makedirs(a.saida, exist_ok=True)
 
     ct, cb = camadas_tampa(p), camadas_base(p)
-    bt = botao(p)
+    bt = None
     cb = boca_embaixo(cb)
-    mt, topo_t, peg_t = matriz(p, ct, extra=bt, altura_extra=p.botao_altura * k(p))
+    mt, topo_t, peg_t = matriz(p, ct)
+    mt = mt - marca(p).translate((0, 0, topo_t))       # a marca da tampa vem da matriz
     mb, topo_b, peg_b = matriz(p, cb)
     alt_t, alt_b = topo_t + p.margem_gesso, topo_b + p.margem_gesso
     mol = moldura(p, [peg_t, peg_b], [alt_t, alt_b])
@@ -296,7 +367,12 @@ def main() -> None:
         print(f"  logo: {mol['origem']}")
     pecas = {"matriz_tampa": mt, "matriz_base": mb, "pino_tampa": pino(p, topo_t), "pino_base": pino(p, topo_b),
              "parede_longa": mol["longa"], "parede_longa_logo": mol["longa_logo"], "parede_curta": mol["curta"]}
+    bm = bolinha_moldes(p)
+    dims_b = bm.pop("_dims")
+    bol_peca = bm.pop("_bolinha_peca")
+    pecas.update(bm)
     if a.peca:
+        pecas["peca_bolinha_conferencia"] = bol_peca
         pecas["peca_tampa_conferencia"] = peca_tampa(p)
         pecas["peca_base_conferencia"] = peca_base(p)
     print("[mantegueira]")
@@ -308,12 +384,16 @@ def main() -> None:
         print(f"  {nome:24s} {dx:6.1f} x {dy:6.1f} x {dz:5.1f} mm")
     c = k(p)
     t, b = tampa_dims(p), base_dims(p)
-    print(f"  Tampa pronta: {t['L']:.0f} x {t['W']:.0f} x {t['H'] + p.botao_altura:.0f} mm (com o pegador)")
+    print(f"  Tampa pronta: {t['L']:.0f} x {t['W']:.0f} x {t['H']:.0f} mm + bolinha Ø {p.bolinha:g} "
+          f"(altura total {t['H'] + p.bolinha + p.pescoco_altura:.0f} mm)")
     print(f"  Base pronta:  {b['L']:.0f} x {b['W']:.0f} x {b['H']:.0f} mm")
     print(f"  Moldura: interno {mol['Li']} x {mol['Wi']} mm, altura {mol['Hf']} mm")
+    vb = dims_b[0] * dims_b[1] * dims_b[2] / 1000 * 0.9
+    gb, wb = receita(vb)
+    print(f"  Molde da bolinha: bloco {dims_b[0]:.0f} x {dims_b[1]:.0f} x {2*dims_b[2]:.0f} mm · por metade ~{gb:.0f} g de gesso + {wb:.0f} ml de água")
     for nome, mm, alt in (("tampa", mt, alt_t), ("base", mb, alt_b)):
         cx = Manifold.cube((mol["Li"], mol["Wi"], alt)).translate((-mol["Li"] / 2, -mol["Wi"] / 2, 0))
-        v = (cx - matriz_cheia(p, ct if nome == "tampa" else cb, bt if nome == "tampa" else None)).volume() / 1000
+        v = (cx - matriz_cheia(p, ct if nome == "tampa" else cb, None)).volume() / 1000
         g, w = receita(v)
         print(f"  Molde da {nome}: encher até {alt:.0f} mm · ~{g/1000:.2f} kg de gesso + {w/1000:.2f} L de água")
 
