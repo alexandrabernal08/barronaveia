@@ -25,6 +25,8 @@ Os dentes ficam na **face de cima** do prato. Na barbotina, o molde só copia a 
 | Matriz do macho (rebaixo do prato + dentes em relevo) | 1x | 214 × 214 × 25 | [matriz_macho.stl](https://github.com/alexandrabernal08/barronaveia/blob/claude/affectionate-fermat-465xq0/moldes-3d/stl/ralador/matriz_macho.stl) |
 | Paredes e presilhas | — | **as do copo, já impressas** (4 quartos de anel + 12 presilhas) | — |
 
+![Matriz do macho: rebaixo do prato com os dentes em relevo](imagens/ralador_macho.png)
+
 As duas matrizes têm **a mesma base de encaixe do copo**. As paredes do copo encaixam e centralizam sozinhas.
 
 **Impressão:**

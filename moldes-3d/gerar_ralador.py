@@ -29,6 +29,7 @@ import math
 import os
 
 import numpy as np
+import trimesh
 from manifold3d import CrossSection, Manifold
 from shapely.geometry import LineString, Polygon, box
 
@@ -78,10 +79,12 @@ def gira(poly: Polygon, seg: int = 256) -> Manifold:
     return Manifold.revolve(CrossSection([rz(poly)]), seg)
 
 
-def dentes(a) -> Manifold:
+def dentes(a, pe: float = 0.0) -> Manifold:
     """Pirâmides de base quadrada em anéis concêntricos (como os raladores de cerâmica)."""
     b, h, p = a.dente_base, a.dente_altura, a.dente_passo
     pts = np.array([[-b / 2, -b / 2, 0], [b / 2, -b / 2, 0], [b / 2, b / 2, 0], [-b / 2, b / 2, 0], [0, 0, h]])
+    if pe > 0:                                   # "raiz" que entra no fundo: dente grudado, sem face coplanar
+        pts = np.r_[pts, [[x, y, -pe] for x, y, _ in pts[:4]]]
     pir = Manifold.hull_points(pts)
     lista = [pir]
     r = p
@@ -135,7 +138,11 @@ def main() -> None:
     # MACHO: base mais alta, com o rebaixo do "ar" acima do prato e os dentes em relevo no chão do poço
     eb_m = eb + H                                                # dá espaço para o rebaixo
     zpm = eb_m + pl                                              # plano de partição
-    macho = base(eb_m) - gira(ar).translate((0, 0, zpm - H)) + dts.translate((0, 0, zpm - H + z_poco))
+    # o rebaixo passa 2 mm acima da face (abre de verdade, sem película) e os dentes
+    # entram 0,4 mm no fundo (ficam grudados, um corpo só)
+    ar_aberto = ar.union(box(0, H - 0.5, a.diametro / 2, H + 2))
+    dts_m, _ = dentes(a, pe=0.6)
+    macho = base(eb_m) - gira(ar_aberto).translate((0, 0, zpm - H)) + dts_m.translate((0, 0, zpm - H + z_poco))
 
     pecas = {"matriz_femea": femea, "matriz_macho": macho}
     if a.peca:
