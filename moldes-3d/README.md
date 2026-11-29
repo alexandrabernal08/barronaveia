@@ -17,6 +17,8 @@ Matrizes impressas em 3D para fazer moldes de gesso para cerâmica:
 
 > **Mantegueira** (tablete de 200 g: tampa + base, 2 moldes de 1 peça, pasta `stl/mantegueira/`, gerador `gerar_mantegueira.py`): veja [GUIA_MANTEGUEIRA.md](GUIA_MANTEGUEIRA.md) · [PDF](GUIA_MANTEGUEIRA.pdf).
 
+> **Açucareiro** (combina com a mantegueira: pote em 2 partes, tampa em 1 peça, bolinha do molde da mantegueira; pasta `stl/acucareiro/`, gerador `gerar_acucareiro.py`): veja [GUIA_ACUCAREIRO.md](GUIA_ACUCAREIRO.md) · [PDF](GUIA_ACUCAREIRO.pdf).
+
 ## Marca da escola gravada no gesso
 
 ![Bloco de gesso com o logo gravado](imagens/gesso_logo.png)
