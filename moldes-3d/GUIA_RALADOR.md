@@ -2,7 +2,7 @@
 
 *Escola de cerâmica Barro na Veia*
 
-Prato raso de **Ø 18 cm (peça crua)**, com um **poço ralador** no meio, cheio de dentinhos em pirâmide, para ralar alho e gengibre. Fica com uns **16 cm** depois de queimado.
+Prato raso de **Ø 18 cm (peça crua)**, com um **poço ralador** no meio, cheio de dentes em pirâmide, altos e pontudos, para ralar alho e gengibre. Fica com uns **16 cm** depois de queimado.
 
 ![O prato ralador](imagens/ralador_peca.png)
 
@@ -11,7 +11,9 @@ Prato raso de **Ø 18 cm (peça crua)**, com um **poço ralador** no meio, cheio
 Os dentes ficam na **face de cima** do prato. Na barbotina, o molde só copia a face de fora, e a de dentro fica lisa. Por isso o ralador é feito por **prensagem**: uma **placa de argila de 6 mm** é apertada entre duas peças de gesso.
 
 - **Fêmea (embaixo):** copia a face de baixo do prato.
-- **Macho (em cima):** copia a face de cima, já com os **177 furinhos** que formam os dentes (pirâmides de 4 × 4 mm e 2,5 mm de altura).
+- **Macho (em cima):** copia a face de cima, já com os **133 furinhos** que formam os dentes (pirâmides de **5 × 5 mm e 4,5 mm de altura**, a cada 7 mm).
+
+![Os dentes de perto](imagens/ralador_dentes.png)
 
 ![Corte do molde: fêmea, argila e macho](imagens/ralador_corte.png)
 
@@ -67,6 +69,6 @@ Os dois blocos saem com **Ø 20 cm**. Na hora de prensar, eles se alinham pela l
 
 ```bash
 python3 gerar_ralador.py --diametro 160 --poco 90            # prato menor
-python3 gerar_ralador.py --dente-altura 3 --dente-passo 5    # dentes mais altos e mais juntos
+python3 gerar_ralador.py --dente-altura 5 --dente-passo 6    # dentes ainda mais altos e mais juntos
 python3 gerar_ralador.py --espessura 7                       # placa mais grossa
 ```
