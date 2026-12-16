@@ -21,6 +21,8 @@ Matrizes impressas em 3D para fazer moldes de gesso para cerâmica:
 
 > **Prato ralador** (Ø 18 cm cru, molde de PRENSAGEM com os dentes no macho; usa as paredes do copo; pasta `stl/ralador/`, gerador `gerar_ralador.py`): veja [GUIA_RALADOR.md](GUIA_RALADOR.md) · [PDF](GUIA_RALADOR.pdf).
 
+> **Caixa vazada de concreto** (30 × 30 × 30 cm, parede 2 cm; fôrma impressa em partes aparafusadas, miolo com saída; pasta `stl/caixa_concreto/`, gerador `gerar_caixa_concreto.py`): veja [GUIA_CAIXA_CONCRETO.md](GUIA_CAIXA_CONCRETO.md) · [PDF](GUIA_CAIXA_CONCRETO.pdf).
+
 ## Marca da escola gravada no gesso
 
 ![Bloco de gesso com o logo gravado](imagens/gesso_logo.png)
